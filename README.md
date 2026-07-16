@@ -4,6 +4,8 @@
 
 It was extracted from the portal `ServlyInput` and narrowed around numeric input behavior.
 
+Source and issues live at [github.com/servlyapp/servly-number-input](https://github.com/servlyapp/servly-number-input).
+
 ## Install
 
 ```bash

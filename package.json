@@ -48,7 +48,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "pack:dry-run": "npm pack --dry-run"
+    "pack:dry-run": "npm pack --dry-run",
+    "playground:install": "npm install --prefix playground",
+    "playground:dev": "npm --prefix playground run dev",
+    "playground:build": "npm --prefix playground run build"
   },
   "keywords": [
     "servly",
@@ -62,12 +65,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/servlyapp/servlyui.git",
-    "directory": "packages/number-input"
+    "url": "git+https://github.com/servlyapp/servly-number-input.git"
   },
-  "homepage": "https://github.com/servlyapp/servlyui/tree/main/packages/number-input#readme",
+  "homepage": "https://github.com/servlyapp/servly-number-input#readme",
   "bugs": {
-    "url": "https://github.com/servlyapp/servlyui/issues"
+    "url": "https://github.com/servlyapp/servly-number-input/issues"
   },
   "publishConfig": {
     "access": "public",
@@ -96,6 +98,7 @@
     }
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^14.6.1",
@@ -103,6 +106,9 @@
     "@types/react-dom": "^18.2.25",
     "antd": "^5.21.0",
     "draggable-number-input": "^0.0.9",
+    "eslint": "^10.6.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.7.0",
     "jsdom": "^26.0.0",
     "lucide-react": "^1.24.0",
     "react": "^18.2.0",
@@ -110,6 +116,7 @@
     "react-icons": "^4.12.0",
     "tsup": "^8.5.1",
     "typescript": "^5.5.4",
+    "typescript-eslint": "^8.63.0",
     "vitest": "^2.1.8"
   }
 }

@@ -2,6 +2,8 @@
 
 This package owns `ServlyNumberInput`, the atomic numeric input extracted from the portal `ServlyInput`.
 
+This repository is the canonical source for `@servlyui/number-input`. The umbrella `servlyui` repository catalogs the package but does not own a duplicate implementation.
+
 ## Ownership
 
 - Keep this package focused on number-like values, units, presets, suggestions, and draggable numeric editing.
@@ -18,7 +20,7 @@ This package owns `ServlyNumberInput`, the atomic numeric input extracted from t
 - Keep `allowText` only as a deprecated migration alias for `allowCustomValue`.
 - Keep `isTailwind` only as a deprecated alias. New behavior and docs should use `isDesignSystem` and `designSystem`.
 - Keep animation libraries as consumer-side extensions. Use render props, adapters, and lifecycle callbacks instead of adding visual-effect dependencies to the package.
-- Keep haptics as an opt-in extension entrypoint. Do not make the default component play audio unless explicitly requested.
+- Keep the haptics engine in its extension entrypoint. The styled component enables its built-in wiring by default and supports `haptics={false}`; `/core` remains silent.
 - Core code must not statically import Ant Design, Lucide, react-icons, or draggable-number-input.
 - Default styled behavior should come through `src/adapters/antd.tsx`.
 
@@ -40,4 +42,5 @@ npm run lint
 npm test
 npm run build
 npm run pack:dry-run
+npm run playground:build
 ```
