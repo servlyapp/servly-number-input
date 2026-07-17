@@ -1,6 +1,6 @@
 {
   "name": "@servlyui/number-input",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Servly numeric input with units, presets, suggestions, and draggable value control",
   "type": "module",
   "main": "./dist/index.cjs",
