@@ -70,7 +70,7 @@ const AntdDropdown = ({ items, open, onOpenChange, placement, trigger, overlayCl
       items: items.map((item) =>
         item.type === 'divider'
           ? { key: item.key, type: 'divider' as const }
-          : { key: item.key, label: item.label, onClick: item.onClick }
+          : { key: item.key, label: item.label, onClick: item.onClick, disabled: item.disabled }
       ),
     }}
     placement={placement as never}

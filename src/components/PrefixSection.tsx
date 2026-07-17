@@ -15,6 +15,7 @@ interface PrefixSectionProps {
   prefixLabelText?: string;
   prefixNode?: React.ReactNode;
   disabled?: boolean;
+  readOnly?: boolean;
   prefixNodeTooltipTitle?: React.ReactNode;
   prefixNodeTooltipTrigger?: string | string[];
   prefixNodeTooltipPlacement?: string;
@@ -44,6 +45,7 @@ export const PrefixSection = memo(
     prefixLabelText,
     prefixNode,
     disabled = false,
+    readOnly = false,
     prefixNodeTooltipTitle,
     prefixNodeTooltipTrigger,
     prefixNodeTooltipPlacement,
@@ -51,8 +53,6 @@ export const PrefixSection = memo(
     prefixNodeTooltipMouseLeaveDelay,
     tooltipColor = '#181818',
     value,
-    min = 0,
-    max = 100,
     step = 1,
     disablePointerLock = false,
     isPresetMode = false,
@@ -136,13 +136,15 @@ export const PrefixSection = memo(
     }, [disablePointerLock, onDragChange, onDragStateChange]);
 
     const handleDragStart = useCallback(() => {
+      if (disabled || readOnly) return;
       hasDragMovementRef.current = false;
       isDraggingRef.current = true;
       onDragStateChange?.(true);
-    }, [onDragStateChange]);
+    }, [disabled, onDragStateChange, readOnly]);
 
     const handleDragChange = useCallback(
       (newValue: number) => {
+        if (disabled || readOnly) return;
         hasDragMovementRef.current = true;
         if (!isDraggingRef.current) {
           isDraggingRef.current = true;
@@ -194,16 +196,16 @@ export const PrefixSection = memo(
           dragRafId.current = null;
         });
       },
-      [currentPresetIndex, emitDragReject, isPresetMode, onDragChange, onDragStateChange, presetDragStepSize, presetList, value]
+      [currentPresetIndex, disabled, emitDragReject, isPresetMode, onDragChange, onDragStateChange, presetDragStepSize, presetList, readOnly, value]
     );
 
     const handleMouseDown = useCallback(
       (event: React.MouseEvent) => {
-        if (event.button !== 0 || disabled) return;
+        if (event.button !== 0 || disabled || readOnly) return;
         isMouseDownRef.current = true;
         hasDragMovementRef.current = false;
       },
-      [disabled]
+      [disabled, readOnly]
     );
 
     const handlePrefixClick = useCallback(
@@ -280,13 +282,14 @@ export const PrefixSection = memo(
             'servly-number-input__prefix',
             isFilterActive && 'servly-number-input__prefix--filter-active',
             isPresetMode && 'servly-number-input__prefix--preset',
+            readOnly && 'servly-number-input__prefix--read-only',
             hidePrefixIcon && 'servly-number-input__prefix--hidden',
             classNames?.prefix
           )}
           inputStyle={{ display: 'none', ...styles?.prefix }}
           value={draggableValue}
-          min={isPresetMode ? -1000 : min}
-          max={isPresetMode ? 1000 : max}
+          min={isPresetMode ? -1000 : -Number.MAX_SAFE_INTEGER}
+          max={isPresetMode ? 1000 : Number.MAX_SAFE_INTEGER}
           modifierKeys={{
             default: { multiplier: isPresetMode ? 1 : step, sensitivity: isPresetMode ? 1 : 0.1 },
             ctrlKey: { multiplier: isPresetMode ? 0.1 : 0.1, sensitivity: isPresetMode ? 5 : 0.5 },
@@ -294,7 +297,7 @@ export const PrefixSection = memo(
             shiftKey: { multiplier: isPresetMode ? 1 : 10, sensitivity: isPresetMode ? 1 : 0.25 },
             metaKey: { multiplier: isPresetMode ? 2 : 100, sensitivity: isPresetMode ? 0.5 : 0.125 },
           }}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           disablePointerLock={disablePointerLock}
           onChange={handleDragChange}
           onDragStart={handleDragStart}
@@ -309,6 +312,7 @@ export const PrefixSection = memo(
   (prevProps, nextProps) =>
     prevProps.value === nextProps.value &&
     prevProps.disabled === nextProps.disabled &&
+    prevProps.readOnly === nextProps.readOnly &&
     prevProps.isPresetMode === nextProps.isPresetMode &&
     prevProps.isFilterActive === nextProps.isFilterActive &&
     prevProps.hidePrefixIcon === nextProps.hidePrefixIcon &&

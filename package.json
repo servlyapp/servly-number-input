@@ -1,6 +1,6 @@
 {
   "name": "@servlyui/number-input",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Servly numeric input with units, presets, suggestions, and draggable value control",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -48,6 +48,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build",
+    "prepack": "npm run build",
     "pack:dry-run": "npm pack --dry-run",
     "playground:install": "npm install --prefix playground",
     "playground:dev": "npm --prefix playground run dev",
@@ -99,6 +102,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@storybook/addon-a11y": "^10.5.2",
+    "@storybook/addon-docs": "^10.5.2",
+    "@storybook/react-vite": "^10.5.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^14.6.1",
@@ -114,9 +120,11 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^4.12.0",
+    "storybook": "^10.5.2",
     "tsup": "^8.5.1",
     "typescript": "^5.5.4",
     "typescript-eslint": "^8.63.0",
+    "vite": "^6.4.3",
     "vitest": "^2.1.8"
   }
 }

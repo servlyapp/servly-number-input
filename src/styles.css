@@ -166,6 +166,11 @@
   color: var(--servly-number-input-design-system);
 }
 
+.servly-number-input__prefix--read-only,
+.servly-number-input--read-only .servly-number-input__hidden-drag-area {
+  cursor: default;
+}
+
 .servly-number-input__prefix--hidden {
   width: var(--servly-number-input-hidden-drag-width);
   background: transparent;
@@ -1192,6 +1197,13 @@
   background: var(--servly-number-input-option-bg-hover);
 }
 
+.servly-number-input__fallback-menu button:disabled {
+  background: transparent;
+  color: var(--servly-number-input-muted);
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
 .servly-number-input__dropdown-divider {
   height: 1px;
   margin: 3px 4px;
@@ -1218,6 +1230,13 @@
   color: var(--servly-number-input-text) !important;
   font-size: var(--servly-number-input-input-font-size);
   line-height: 1.3;
+}
+
+.servly-number-input__suffix-dropdown-popup .ant-dropdown-menu-item-disabled {
+  background: transparent !important;
+  color: var(--servly-number-input-muted) !important;
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 .servly-number-input__dropdown-popup .ant-dropdown-menu-item:hover,

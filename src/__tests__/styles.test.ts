@@ -82,6 +82,13 @@ describe('ServlyNumberInput styles', () => {
     expect(styles).not.toContain('.servly-number-input__dropdown-popup.servly-number-input__overlay--theme-dark .ant-dropdown-menu-item:hover');
   });
 
+  it('uses non-dragging cursors and disabled menu rows for read-only inputs', () => {
+    expect(styles).toContain('.servly-number-input__prefix--read-only,');
+    expect(styles).toContain('cursor: default;');
+    expect(styles).toContain('.servly-number-input__suffix-dropdown-popup .ant-dropdown-menu-item-disabled {');
+    expect(styles).toContain('.servly-number-input__fallback-menu button:disabled {');
+  });
+
   it('uses proportional compact suffix spacing and separates the token action', () => {
     expect(styles).toContain('gap: var(--servly-number-input-suffix-gap);');
     expect(styles).toContain(

@@ -33,6 +33,7 @@ interface SuffixDropdownProps {
   isHovered?: boolean;
   isSectionHovered?: boolean;
   isDragging?: boolean;
+  readOnly?: boolean;
   classNames?: ServlyNumberInputClassNames;
   styles?: ServlyNumberInputStyles;
   overlayClassName?: string;
@@ -69,6 +70,7 @@ export const SuffixDropdown = ({
   isHovered = false,
   isSectionHovered = false,
   isDragging = false,
+  readOnly = false,
   classNames,
   styles,
   overlayClassName,
@@ -112,6 +114,7 @@ export const SuffixDropdown = ({
               </div>
             ),
             onClick: leadingAction.onClick,
+            disabled: readOnly,
           },
           { key: 'servly-apply-variable-divider', type: 'divider' as const },
         ]
@@ -137,6 +140,7 @@ export const SuffixDropdown = ({
         </div>
       ),
       onClick: () => onSuffixChange(option.value),
+      disabled: readOnly,
     })),
   ];
 
@@ -150,11 +154,13 @@ export const SuffixDropdown = ({
         isDesignSystemValue && designSystem.suffixClassName,
         isHovered && 'servly-number-input__suffix--hovered',
         isDragging && 'servly-number-input__suffix--dragging',
+        readOnly && 'servly-number-input__suffix--read-only',
         suffixClassName,
         classNames?.suffix
       )}
       style={styles?.suffix}
       aria-disabled={isDragging}
+      aria-readonly={readOnly}
       onClick={(event) => {
         event.preventDefault();
         if (isDragging) return;

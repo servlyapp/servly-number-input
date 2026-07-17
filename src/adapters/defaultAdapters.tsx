@@ -29,7 +29,7 @@ const Dropdown = ({ items, open, overlayClassName, overlayStyle, children }: Ser
           item.type === 'divider' ? (
             <hr key={item.key} className="servly-number-input__dropdown-divider" role="separator" />
           ) : (
-            <button key={item.key} type="button" role="menuitem" onClick={item.onClick}>
+            <button key={item.key} type="button" role="menuitem" disabled={item.disabled} onClick={item.onClick}>
               {item.label}
             </button>
           )

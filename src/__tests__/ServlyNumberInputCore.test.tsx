@@ -87,7 +87,7 @@ const TestDropdown = ({ items, open, overlayClassName, overlayStyle, children }:
           item.type === 'divider' ? (
             <hr key={item.key} role="separator" />
           ) : (
-            <button key={item.key} type="button" role="menuitem" onClick={item.onClick}>
+            <button key={item.key} type="button" role="menuitem" disabled={item.disabled} onClick={item.onClick}>
               {item.label}
             </button>
           )
@@ -97,11 +97,12 @@ const TestDropdown = ({ items, open, overlayClassName, overlayStyle, children }:
   </span>
 );
 
-const TestDraggable = ({ value, onChange, onDragStart, onDragEnd, children }: ServlyDraggableNumberInputProps) => (
-  <span>
+const TestDraggable = ({ value, onChange, onDragStart, onDragEnd, children, disabled, className }: ServlyDraggableNumberInputProps) => (
+  <span className={className}>
     <button
       type="button"
       data-testid="drag-step"
+      disabled={disabled}
       onClick={() => {
         onDragStart?.();
         onChange(value + 10);
@@ -2307,6 +2308,40 @@ describe('ServlyNumberInputCore', () => {
     expect(input).toHaveAttribute('readonly');
     fireEvent.change(input, { target: { value: '20' } });
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps a read-only suffix menu inspectable while preventing drag and suffix changes', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { container } = render(
+      <ServlyNumberInputCore
+        value={16}
+        onChange={onChange}
+        prefixLabelText="W"
+        suffixOptionList={suffixes}
+        unitOfMeasurement="px"
+        readOnly
+        alwaysShowSuffix
+        adapters={adapters}
+        data-testid="number-input"
+      />
+    );
+
+    expect(container.firstChild).toHaveClass('servly-number-input--read-only');
+    expect(container.querySelector('.servly-number-input__prefix')).toHaveClass('servly-number-input__prefix--read-only');
+    expect(screen.getByTestId('drag-step')).toBeDisabled();
+
+    const suffixTrigger = screen.getByRole('button', { name: /change number input suffix/i });
+    expect(suffixTrigger).toHaveAttribute('aria-readonly', 'true');
+    await user.click(suffixTrigger);
+
+    const menu = screen.getByRole('menu');
+    const remOption = within(menu).getByText('REM').closest('button');
+    expect(remOption).toBeDisabled();
+    await user.click(remOption as HTMLButtonElement);
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByTestId('number-input')).toHaveValue('16');
   });
 
   it('uses provider adapters and lets component adapters win', () => {

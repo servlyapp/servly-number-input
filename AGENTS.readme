@@ -33,6 +33,7 @@ Add or update tests for:
 - controlled and uncontrolled rendering;
 - typing, blur, suffix switching, suggestions, min/max, disabled/read-only, refs, and drag behavior;
 - adapter precedence and the AntD adapter smoke path.
+- Storybook stories for public interaction states, compact layouts, themes, and token behavior.
 
 ## Commands
 
@@ -41,6 +42,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run storybook:build
 npm run pack:dry-run
 npm run playground:build
 ```

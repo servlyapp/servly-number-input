@@ -392,7 +392,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
 
     const handleValueChange = useCallback(
       (newValue: ServlyNumberInputValue | '', explicitSuffix: string | null = null) => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
 
         const activeSuffix = explicitSuffix || currentSuffix || 'px';
         const isActivelyTyping = inputRef.current === document.activeElement;
@@ -425,7 +425,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
 
         onChange?.(changeEvent);
       },
-      [currentSuffix, designSystem, disabled, name, numberMode, onChange, propValue]
+      [currentSuffix, designSystem, disabled, name, numberMode, onChange, propValue, readOnly]
     );
 
     const getNumericValueForEvent = useCallback(
@@ -535,7 +535,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
 
     const handleDragChange = useCallback(
       (newValue: number, dragInfo?: { deltaX?: number; deltaY?: number; steps?: number }) => {
-        if (disabled) return;
+        if (disabled || readOnly) return;
 
         if (!isDraggingRef.current) {
           isDraggingRef.current = true;
@@ -587,6 +587,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
         max,
         min,
         numberMode,
+        readOnly,
         suffixOptionList,
         triggerReject,
         value,
@@ -722,6 +723,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
 
     const handleSuffixChange = useCallback(
       (newSuffix: string) => {
+        if (disabled || readOnly) return;
         const parsed = parseValueWithUnit(value, designSystem);
         const selectedOption = suffixOptionList.find((opt) => opt.value === newSuffix);
 
@@ -816,7 +818,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
         setCurrentSuffix(newSuffix);
         setDropdownVisible(false);
       },
-      [basePixel, currentSuffix, designSystem, handleValueChange, suffixOptionList, value]
+      [basePixel, currentSuffix, designSystem, disabled, handleValueChange, readOnly, suffixOptionList, value]
     );
 
     useImperativeHandle(
@@ -975,13 +977,13 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
       hasSuffixMenu,
     });
     const tokenActionPlacement =
-      shouldShowTokenTrigger && !isDesignSystemValue && !isDragging
+      shouldShowTokenTrigger && !isDesignSystemValue && !isDragging && !readOnly && !disabled
         ? resolveServlyNumberInputTokenActionPlacement(layoutContext, layoutPolicy)
         : 'hidden';
     const shouldShowManualTokenTrigger = tokenActionPlacement === 'inline';
     const shouldShowSuffixMenuTokenAction = tokenActionPlacement === 'suffix-menu';
     const shouldUseLinkedTokenPicker = shouldShowTokenTrigger && isDesignSystemValue && !isDragging;
-    const shouldShowLinkedUnlinkTrigger = shouldUseLinkedTokenPicker && isHovered;
+    const shouldShowLinkedUnlinkTrigger = shouldUseLinkedTokenPicker && isHovered && !readOnly && !disabled;
     const manualTokenValue = !isDesignSystemValue && value !== undefined && value !== null && value !== '' ? value : undefined;
 
     useEffect(() => {
@@ -996,6 +998,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
       tokenPickerVisible,
     ]);
     const unlinkTokenValue = () => {
+      if (disabled || readOnly) return;
       const metricSuffix = suffixOptionList.find((option) => option.type === 'metric')?.value || 'px';
       if (usesAutomaticTokenPickerDismiss) setResolvedTokenPickerVisible(false);
       setShowSuggestions(false);
@@ -1057,6 +1060,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
       onOpenChange: setResolvedTokenPickerVisible,
       onAddTokenLibrary,
       onSelectToken: (token) => {
+        if (disabled || readOnly) return;
         editingValueRef.current = null;
         setIsValid(true);
         setShowSuggestions(false);
@@ -1215,6 +1219,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
             `servly-number-input--theme-${resolvedTheme.mode}`,
             `servly-number-input--size-${resolvedSize}`,
             disabled && 'servly-number-input--disabled',
+            readOnly && 'servly-number-input--read-only',
             showInvalidAnimation && 'servly-number-input--invalid',
             isRejecting && 'servly-number-input--reject',
             (isActive || tokenPickerVisible || isDragging) && !showInvalidAnimation && !isRejecting && 'servly-number-input--active',
@@ -1261,6 +1266,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
                   prefixNode={hidePrefixIcon ? null : prefixIcon || prefixNode}
                   hidePrefixIcon={hidePrefixIcon}
                   disabled={disabled}
+                  readOnly={readOnly}
                   prefixNodeTooltipTitle={prefixNodeTooltipTitle}
                   prefixNodeTooltipTrigger={prefixNodeTooltipTrigger}
                   prefixNodeTooltipPlacement={prefixNodeTooltipPlacement}
@@ -1316,6 +1322,7 @@ export const ServlyNumberInputCore = forwardRef<ServlyNumberInputRef, ServlyNumb
                   isHovered={isHovered}
                   isSectionHovered={resolvedIsSectionHovered}
                   isDragging={isDragging}
+                  readOnly={readOnly}
                   classNames={classNames}
                   styles={styles}
                   overlayClassName={overlayClassName}

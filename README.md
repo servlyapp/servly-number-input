@@ -548,5 +548,20 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run storybook
+npm run storybook:build
 npm run pack:dry-run
 ```
+
+`npm run storybook` starts the source-backed component workshop at
+`http://localhost:6006`. Its autodocs and Controls panel cover themes, sizes,
+numeric modes, linked design tokens, responsive compact layouts, bounds, and
+disabled/read-only states. The accessibility addon is enabled for every story.
+
+Use `npm run storybook:build` to verify the static documentation bundle before
+publishing package changes.
+
+Storybook enables the styled entrypoint's audio haptics so drag direction and
+boundary refusals can be tested from a user gesture. In component usage,
+`readOnly` disables prefix dragging and value changes while keeping the suffix
+menu available for inspection with disabled options.

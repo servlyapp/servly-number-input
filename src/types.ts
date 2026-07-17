@@ -404,7 +404,7 @@ export interface ServlyPopoverProps {
 }
 
 export type ServlyDropdownItem =
-  | { key: string; type?: 'item'; label: React.ReactNode; onClick: () => void }
+  | { key: string; type?: 'item'; label: React.ReactNode; onClick: () => void; disabled?: boolean }
   | { key: string; type: 'divider' };
 
 export interface ServlyDropdownProps {
