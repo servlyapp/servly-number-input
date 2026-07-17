@@ -53,6 +53,8 @@ export const PrefixSection = memo(
     prefixNodeTooltipMouseLeaveDelay,
     tooltipColor = '#181818',
     value,
+    min,
+    max,
     step = 1,
     disablePointerLock = false,
     isPresetMode = false,
@@ -77,6 +79,8 @@ export const PrefixSection = memo(
       return 2.4;
     }, [isPresetMode, presetList.length]);
     const dragAccumulator = useRef(0);
+    const lastRawNumericValue = useRef<number | null>(null);
+    const boundedNumericValue = useRef(0);
     const lastEmittedValue = useRef<string | number | null>(null);
     const isInitialized = useRef(false);
     const isDraggingRef = useRef(false);
@@ -108,6 +112,8 @@ export const PrefixSection = memo(
       } else {
         const numericValue = value !== '' && value != null ? (typeof value === 'number' ? value : Number.parseFloat(String(value)) || 0) : 0;
         dragAccumulator.current = numericValue;
+        boundedNumericValue.current = numericValue;
+        lastRawNumericValue.current = null;
         lastEmittedValue.current = numericValue;
       }
       isInitialized.current = true;
@@ -132,6 +138,7 @@ export const PrefixSection = memo(
       isDraggingRef.current = false;
       isMouseDownRef.current = false;
       hasDragMovementRef.current = false;
+      lastRawNumericValue.current = null;
       onDragStateChange?.(false);
     }, [disablePointerLock, onDragChange, onDragStateChange]);
 
@@ -139,8 +146,13 @@ export const PrefixSection = memo(
       if (disabled || readOnly) return;
       hasDragMovementRef.current = false;
       isDraggingRef.current = true;
+      if (!isPresetMode) {
+        const numericValue = typeof value === 'number' ? value : Number.parseFloat(String(value)) || 0;
+        boundedNumericValue.current = numericValue;
+        lastRawNumericValue.current = numericValue;
+      }
       onDragStateChange?.(true);
-    }, [disabled, onDragStateChange, readOnly]);
+    }, [disabled, isPresetMode, onDragStateChange, readOnly, value]);
 
     const handleDragChange = useCallback(
       (newValue: number) => {
@@ -183,8 +195,19 @@ export const PrefixSection = memo(
           return;
         }
 
-        pendingDragValue.current = newValue;
-        lastEmittedValue.current = newValue;
+        const previousRawValue = lastRawNumericValue.current ?? boundedNumericValue.current;
+        const rawDelta = newValue - previousRawValue;
+        const unconstrainedValue = boundedNumericValue.current + rawDelta;
+        const constrainedValue = Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, unconstrainedValue));
+
+        lastRawNumericValue.current = newValue;
+        boundedNumericValue.current = constrainedValue;
+        pendingDragValue.current = constrainedValue;
+        lastEmittedValue.current = constrainedValue;
+
+        if (constrainedValue !== unconstrainedValue) {
+          emitDragReject(unconstrainedValue > constrainedValue ? 'max' : 'min');
+        }
 
         if (dragRafId.current !== null) cancelAnimationFrame(dragRafId.current);
 
@@ -196,7 +219,7 @@ export const PrefixSection = memo(
           dragRafId.current = null;
         });
       },
-      [currentPresetIndex, disabled, emitDragReject, isPresetMode, onDragChange, onDragStateChange, presetDragStepSize, presetList, readOnly, value]
+      [currentPresetIndex, disabled, emitDragReject, isPresetMode, max, min, onDragChange, onDragStateChange, presetDragStepSize, presetList, readOnly, value]
     );
 
     const handleMouseDown = useCallback(

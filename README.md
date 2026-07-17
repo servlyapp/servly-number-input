@@ -409,9 +409,11 @@ Available slots are `root`, `inner`, `control`, `prefixShell`, `prefix`, `hidden
 
 ## Display Extensions
 
-The package does not depend on animation libraries. Consumers can add their own display effect through `renderDisplayValue` and the drag lifecycle callbacks.
+The package keeps animation pluggable through `renderDisplayValue` and the drag lifecycle callbacks. You can provide any renderer your product already uses, or use Servly's recommended slot animation recipe below. The animation is shown only during a real prefix drag, so the idle field remains a native, editable input.
 
-For example, Text Motion's `slot-text` package can animate the value only while prefix dragging:
+### Use the Servly slot animation
+
+Install the optional `slot-text` dependency:
 
 ```bash
 npm install slot-text
@@ -448,6 +450,22 @@ import { ServlyNumberInput } from '@servlyui/number-input';
   onValueDrag={(event) => console.log('drag moved', event.value, event.rawValue)}
   onValueDragEnd={(event) => console.log('drag ended', event)}
 />;
+```
+
+Press and drag the prefix horizontally to activate the animation. A click without movement continues to select the native input instead of entering the animated drag state.
+
+The same interaction is available in Storybook under **Components / ServlyNumberInput / Slot Animation**. Use **Play animation preview** to inspect the effect without pointer lock, or drag the `W` prefix to test the real input interaction.
+
+### Bring your own animation
+
+`renderDisplayValue` is library-agnostic. Return your own React node while `context.isDragging` is true, or return `null` to keep the native display:
+
+```tsx
+<ServlyNumberInput
+  renderDisplayValue={(context) =>
+    context.isDragging ? <YourAnimatedValue value={context.displayValue} /> : null
+  }
+/>
 ```
 
 The native input stays mounted and editable; `renderDisplayValue` only paints an overlay. This keeps accessibility and form behavior in the component while allowing consumers to bring their own animation dependency.

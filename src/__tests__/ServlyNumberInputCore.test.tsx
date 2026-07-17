@@ -164,6 +164,36 @@ const SmallStepDraggable = ({ value, onChange, onDragStart, children }: ServlyDr
   </span>
 );
 
+const BoundarySequenceDraggable = ({ value, onChange, onDragStart, onDragEnd, children }: ServlyDraggableNumberInputProps) => (
+  <span>
+    <button
+      type="button"
+      data-testid="drag-past-max-and-reverse"
+      onClick={() => {
+        onDragStart?.();
+        onChange(value + 12);
+        onChange(value + 11);
+        onDragEnd?.();
+      }}
+    >
+      max then reverse
+    </button>
+    <button
+      type="button"
+      data-testid="drag-past-min-and-reverse"
+      onClick={() => {
+        onDragStart?.();
+        onChange(value - 12);
+        onChange(value - 11);
+        onDragEnd?.();
+      }}
+    >
+      min then reverse
+    </button>
+    {children}
+  </span>
+);
+
 const ClickableDraggable = ({ onClick, children }: ServlyDraggableNumberInputProps) => (
   <button type="button" data-testid="prefix-click-target" onClick={onClick}>
     {children}
@@ -2008,6 +2038,54 @@ describe('ServlyNumberInputCore', () => {
 
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 0, unit: 'px' }));
     expect(onReject).toHaveBeenCalledWith(expect.objectContaining({ reason: 'min', suffix: 'px' }));
+  });
+
+  it('reverses immediately after dragging beyond the maximum without hidden movement debt', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onReject = vi.fn();
+    render(
+      <ServlyNumberInputCore
+        value={98}
+        onChange={onChange}
+        onReject={onReject}
+        prefixLabelText="W"
+        suffixOptionList={suffixes}
+        unitOfMeasurement="px"
+        min={0}
+        max={100}
+        adapters={{ ...adapters, DraggableNumberInput: BoundarySequenceDraggable }}
+      />
+    );
+
+    await user.click(screen.getByTestId('drag-past-max-and-reverse'));
+
+    expect(onReject).toHaveBeenCalledWith(expect.objectContaining({ reason: 'max' }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 99 }));
+  });
+
+  it('reverses immediately after dragging beyond the minimum without hidden movement debt', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onReject = vi.fn();
+    render(
+      <ServlyNumberInputCore
+        value={2}
+        onChange={onChange}
+        onReject={onReject}
+        prefixLabelText="W"
+        suffixOptionList={suffixes}
+        unitOfMeasurement="px"
+        min={0}
+        max={100}
+        adapters={{ ...adapters, DraggableNumberInput: BoundarySequenceDraggable }}
+      />
+    );
+
+    await user.click(screen.getByTestId('drag-past-min-and-reverse'));
+
+    expect(onReject).toHaveBeenCalledWith(expect.objectContaining({ reason: 'min' }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: 1 }));
   });
 
   it('shows a refusal state when dragging beyond the last preset', async () => {

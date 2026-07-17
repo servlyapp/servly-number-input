@@ -1,15 +1,207 @@
-import { useState } from 'react';
-import { Ruler } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Play, Ruler } from 'lucide-react';
+import { chromatic, type SlotOptions } from 'slot-text';
+import { SlotText } from 'slot-text/react';
+import 'slot-text/style.css';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   ServlyNumberInput,
   type ServlyNumberInputDesignSystem,
+  type ServlyNumberInputDisplayValueContext,
   type ServlyNumberInputProps,
   type ServlyNumberInputSize,
   type ServlyNumberInputSuffixOption,
   type ServlyNumberInputTheme,
   type ServlyNumberInputValue,
 } from '../index';
+
+const slotAnimationColor = chromatic({
+  from: 28,
+  spread: 30,
+  saturation: 92,
+  lightness: 58,
+});
+
+const getSlotOptions = (
+  speed: number,
+  direction: SlotOptions['direction'],
+  isPresetMode: boolean
+): SlotOptions => {
+  if (isPresetMode) {
+    return {
+      direction,
+      duration: 120,
+      stagger: 14,
+      exitOffset: 14,
+      bounce: 0.1,
+      color: slotAnimationColor,
+      colorFade: 220,
+      skipUnchanged: true,
+      interrupt: true,
+    };
+  }
+
+  if (speed > 900) {
+    return {
+      direction,
+      duration: 95,
+      stagger: 3,
+      exitOffset: 9,
+      bounce: 0.08,
+      color: slotAnimationColor,
+      colorFade: 180,
+      skipUnchanged: true,
+      interrupt: true,
+    };
+  }
+
+  if (speed > 250) {
+    return {
+      direction,
+      duration: 125,
+      stagger: 5,
+      exitOffset: 12,
+      bounce: 0.12,
+      color: slotAnimationColor,
+      colorFade: 220,
+      skipUnchanged: true,
+      interrupt: true,
+    };
+  }
+
+  return {
+    direction,
+    duration: 170,
+    stagger: 8,
+    exitOffset: 16,
+    bounce: 0.18,
+    color: slotAnimationColor,
+    colorFade: 260,
+    skipUnchanged: true,
+    interrupt: true,
+  };
+};
+
+const idleSlotOptions: SlotOptions = getSlotOptions(0, 'down', false);
+
+function ServlySlotDisplay({
+  context,
+  forcePreview = false,
+}: {
+  context: ServlyNumberInputDisplayValueContext;
+  forcePreview?: boolean;
+}) {
+  const incomingText = String(context.displayValue);
+  const [visualText, setVisualText] = useState(incomingText);
+  const [options, setOptions] = useState<SlotOptions>(idleSlotOptions);
+  const lastCommitRef = useRef({
+    text: incomingText,
+    value: context.numericValue,
+    time: 0,
+  });
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    const now = performance.now();
+    const nextValue = context.numericValue;
+    const elapsed = Math.max(1, now - lastCommitRef.current.time);
+    const delta = nextValue - lastCommitRef.current.value;
+    const textChanged = incomingText !== lastCommitRef.current.text;
+    const speed = Math.abs(delta) > 0
+      ? Math.abs(delta) / (elapsed / 1000)
+      : textChanged
+        ? context.isPresetMode ? 420 : 280
+        : 0;
+    const nextOptions = getSlotOptions(speed, delta >= 0 ? 'up' : 'down', context.isPresetMode);
+
+    if (!textChanged) return;
+
+    const commit = () => {
+      setOptions(nextOptions);
+      setVisualText(incomingText);
+      lastCommitRef.current = {
+        text: incomingText,
+        value: nextValue,
+        time: performance.now(),
+      };
+    };
+
+    const minimumFrameMs = context.isPresetMode ? 72 : speed > 900 ? 34 : speed > 250 ? 44 : 58;
+    const wait = forcePreview ? 0 : minimumFrameMs - elapsed;
+
+    if (wait <= 0) {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+      commit();
+    } else {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(commit, wait);
+    }
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [context.isPresetMode, context.numericValue, forcePreview, incomingText]);
+
+  return <SlotText className="servly-storybook-slot-text" text={visualText} options={options} />;
+}
+
+function SlotAnimationExample(props: ServlyNumberInputProps) {
+  const [value, setValue] = useState<ServlyNumberInputValue | ''>(props.value ?? 128);
+  const [isPreviewing, setIsPreviewing] = useState(false);
+
+  useEffect(() => {
+    if (!isPreviewing) return;
+
+    let tick = 0;
+    let finishTimeout: number | undefined;
+    const interval = window.setInterval(() => {
+      tick += 1;
+      setValue((current) => {
+        const numericValue = typeof current === 'number' ? current : Number.parseFloat(String(current)) || 0;
+        return numericValue + (tick < 5 ? 7 : -4);
+      });
+
+      if (tick >= 9) {
+        window.clearInterval(interval);
+        finishTimeout = window.setTimeout(() => setIsPreviewing(false), 260);
+      }
+    }, 150);
+
+    return () => {
+      window.clearInterval(interval);
+      if (finishTimeout !== undefined) window.clearTimeout(finishTimeout);
+    };
+  }, [isPreviewing]);
+
+  return (
+    <div className="servly-storybook-animation-demo">
+      <p>Play the preview, or press and drag the W prefix left or right.</p>
+      <ServlyNumberInput
+        {...props}
+        value={value}
+        renderDisplayValue={(context) =>
+          context.isDragging || isPreviewing ? (
+            <ServlySlotDisplay context={context} forcePreview={isPreviewing} />
+          ) : null
+        }
+        onChange={(event) => {
+          setValue(event.value);
+          props.onChange?.(event);
+        }}
+      />
+      <button
+        type="button"
+        className="servly-storybook-preview-button"
+        disabled={isPreviewing}
+        onClick={() => setIsPreviewing(true)}
+      >
+        <Play aria-hidden="true" size={14} fill="currentColor" />
+        {isPreviewing ? 'Playing animation' : 'Play animation preview'}
+      </button>
+    </div>
+  );
+}
 
 const metricSuffixes: ServlyNumberInputSuffixOption[] = [
   { value: 'px', type: 'metric', label: 'Pixels' },
@@ -218,6 +410,28 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Interactive: Story = {};
+
+export const SlotAnimation: Story = {
+  args: {
+    value: 128,
+    min: 0,
+    max: 1000,
+    step: 1,
+    prefixLabelText: 'W',
+    unitOfMeasurement: 'px',
+    suffixOptionList: metricSuffixes,
+    styles: { root: { width: 420 } },
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Use Play animation preview for an immediate demonstration, or press and drag the W prefix horizontally to test the real interaction. renderDisplayValue replaces the native value with the Servly-recommended slot-text animation while active.',
+      },
+    },
+  },
+  render: (args) => <SlotAnimationExample {...args} />,
+};
 
 export const DarkTheme: Story = {
   args: {
