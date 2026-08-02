@@ -1,13 +1,18 @@
 import { defineConfig } from 'vite';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(__dirname, '..');
 const numberInputSource = path.resolve(packageRoot, 'src');
 const appNodeModules = path.resolve(__dirname, 'node_modules');
+const packageJson = JSON.parse(readFileSync(path.resolve(packageRoot, 'package.json'), 'utf8')) as { version: string };
 
 export default defineConfig({
+  define: {
+    __SERVLY_VERSION__: JSON.stringify(packageJson.version),
+  },
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: [

@@ -1,27 +1,22 @@
-# ServlyNumberInput Docs Playground
+# ServlyNumberInput Lab
 
-Local Vite app for testing `@servlyui/number-input` without publishing it.
+Focused interactive documentation for `@servlyui/number-input`. The lab imports the package source through Vite aliases, so every local package edit is reflected without publishing to npm.
 
-The Vite config aliases `@servlyui/number-input`, `@servlyui/number-input/haptics`, and `@servlyui/number-input/styles.css` directly to this repository's `src` files, so package changes can be tested immediately.
+## Run locally
 
-It also pins `react` and `react-dom` resolution to this app's `node_modules` folder. That avoids invalid hook calls when Vite imports package source files from outside the playground directory.
-
-This playground installs `slot-text` to demonstrate `renderDisplayValue` as an optional Text Motion extension. It also has a Haptics toggle wired through `useServlyNumberInputHaptics`. The package itself does not depend on `slot-text`, and the haptics extension is opt-in.
-
-## Commands
-
-From the workspace root:
+From the repository root:
 
 ```bash
 npm run playground:install
 npm run playground:dev
+```
+
+The lab demonstrates live theme, size, numeric mode, range, suffix, token, haptic, read-only, and slot-animation behavior. Its generated snippet tracks the selected controls.
+
+## Verify
+
+```bash
 npm run playground:build
 ```
 
-Or from this folder:
-
-```bash
-npm install
-npm run dev
-npm run build
-```
+The separate Servly UI Storybook repository is the deployable catalogue for package-level stories. This lab stays deliberately focused on inspecting one component in depth.
